@@ -48,4 +48,12 @@
     <vegetariano>si</vegetariano>
     <vegano>no</vegano>
   </piatto>
+  <piatto>
+    <nome>pasta</nome>
+    <tipologia>primo</tipologia>
+    <descrizione>Pasta col tonno</descrizione>
+    <prezzo>5</prezzo>
+    <vegetariano>no</vegetariano>
+    <vegano>no</vegano>
+  </piatto>
 </menu>

@@ -2,6 +2,37 @@
 $xmlFile = 'xml/menu.xml';
 $xsdFile = 'xml/menu.xsd';
 
+$piatti = getPiatti($xmlFile);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nome = $_POST['nome'] ?? '';
+    $tipologia = $_POST['tipologia'] ?? '';
+    $descrizione = $_POST['descrizione'] ?? '';
+    $prezzo = $_POST['prezzo'] ?? '';
+    $vegetariano = $_POST['vegetariano'] ?? 'no';
+    $vegano = $_POST['vegano'] ?? 'no';
+
+    if (!empty($nome) && !empty($tipologia) && !empty($descrizione) && !empty($prezzo)) {
+        $nuovo_piatto = [
+            'nome' => htmlspecialchars($nome),
+            'tipologia' => htmlspecialchars($tipologia),
+            'descrizione' => htmlspecialchars($descrizione),
+            'prezzo' => (float)$prezzo,
+            'vegetariano' => $vegetariano,
+            'vegano' => $vegano
+        ];
+        
+        if (savePiattoToXML($xmlFile, $nuovo_piatto)) {
+            $piatti = getPiatti($xmlFile);
+            $successMessage = '<div class="alert alert-success mt-3">Piatto aggiunto con successo al menu.xml!</div>';
+        } else {
+            $errorMessage = '<div class="alert alert-danger mt-3">Errore nel salvataggio del file XML.</div>';
+        }
+    } else {
+        $errorMessage = '<div class="alert alert-danger mt-3">Per favore, compila tutti i campi obbligatori.</div>';
+    }
+}
+
 function getPiatti($xmlFile) {//converte un oggetto XML complesso in un array PHP semplice
     $piatti = [];
     if (file_exists($xmlFile)) {
@@ -52,37 +83,6 @@ function validateXML($xmlFile, $xsdFile) { //implementa la validazione XML contr
     $dom->load($xmlFile);
     
     return $dom->schemaValidate($xsdFile);//Valida che l'XML rispetti le regole definite nel file XSD
-}
-
-$piatti = getPiatti($xmlFile);
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nome = $_POST['nome'] ?? '';
-    $tipologia = $_POST['tipologia'] ?? '';
-    $descrizione = $_POST['descrizione'] ?? '';
-    $prezzo = $_POST['prezzo'] ?? '';
-    $vegetariano = $_POST['vegetariano'] ?? 'no';
-    $vegano = $_POST['vegano'] ?? 'no';
-
-    if (!empty($nome) && !empty($tipologia) && !empty($descrizione) && !empty($prezzo)) {
-        $nuovo_piatto = [
-            'nome' => htmlspecialchars($nome),//Converte caratteri speciali in entità HTML
-            'tipologia' => htmlspecialchars($tipologia),
-            'descrizione' => htmlspecialchars($descrizione),
-            'prezzo' => (float)$prezzo,
-            'vegetariano' => $vegetariano,
-            'vegano' => $vegano
-        ];
-        
-        if (savePiattoToXML($xmlFile, $nuovo_piatto)) {
-            $piatti = getPiatti($xmlFile);
-            $successMessage = '<div class="alert alert-success mt-3">Piatto aggiunto con successo al menu.xml!</div>';
-        } else {
-            $errorMessage = '<div class="alert alert-danger mt-3">Errore nel salvataggio del file XML.</div>';
-        }
-    } else {
-        $errorMessage = '<div class="alert alert-danger mt-3">Per favore, compila tutti i campi obbligatori.</div>';
-    }
 }
 ?>
 
@@ -201,11 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </h5>
                         </div>
                         <div class="card-body">
-                            <?php if (empty($piatti)): ?>
+                            <?php if (empty($piatti)) { ?>
                                 <div class="text-center py-4">
                                     <p class="text-muted">Nessun piatto nel menu. Aggiungi il primo piatto!</p>
                                 </div>
-                            <?php else: ?>
+                            <?php } else { ?>
                                 <div class="table-responsive">
                                     <table class="table table-striped table-hover">
                                         <thead class="table-dark">
@@ -219,7 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php foreach ($piatti as $piatto): ?>
+                                            <?php foreach ($piatti as $piatto) { ?>
                                                 <tr>
                                                     <td><strong><?php echo htmlspecialchars($piatto['nome']); ?></strong></td>
                                                     <td>
@@ -228,25 +228,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                     <td><?php echo htmlspecialchars($piatto['descrizione']); ?></td>
                                                     <td><strong class="text-success">€<?php echo number_format($piatto['prezzo'], 2); ?></strong></td>
                                                     <td class="text-center">
-                                                        <?php if ($piatto['vegetariano'] === 'si'): ?>
+                                                        <?php if ($piatto['vegetariano'] === 'si') { ?>
                                                             <span class="badge bg-success">Sì</span>
-                                                        <?php else: ?>
+                                                        <?php } else { ?>
                                                             <span class="badge bg-secondary">No</span>
-                                                        <?php endif; ?>
+                                                        <?php } ?>
                                                     </td>
                                                     <td class="text-center">
-                                                        <?php if ($piatto['vegano'] === 'si'): ?>
+                                                        <?php if ($piatto['vegano'] === 'si') { ?>
                                                             <span class="badge bg-success">Sì</span>
-                                                        <?php else: ?>
+                                                        <?php } else { ?>
                                                             <span class="badge bg-secondary">No</span>
-                                                        <?php endif; ?>
+                                                        <?php } ?>
                                                     </td>
                                                 </tr>
-                                            <?php endforeach; ?>
+                                            <?php } ?>
                                         </tbody>
                                     </table>
                                 </div>
-                            <?php endif; ?>
+                            <?php } ?>
                         </div>
                     </div>
 
